@@ -1,19 +1,42 @@
 /**
- * Firebase configuration (optional).
- * Leave keys empty to run seamlessly with localStorage + Demo Bots (Phase 1 default).
+ * Firebase configuration & SDK initialization via CDN ES Modules (v10.12.2).
+ * Compatible with static hosting (GitHub Pages) without any bundler.
  */
-export const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+export const firebaseConfig = {
+  apiKey: "AIzaSyBxUJbEkYszrF1kczvl2p8UwJoWZYC97Co",
+  authDomain: "tales-of-lexis.firebaseapp.com",
+  projectId: "tales-of-lexis",
+  storageBucket: "tales-of-lexis.firebasestorage.app",
+  messagingSenderId: "530622299984",
+  appId: "1:530622299984:web:cef1afe25284b5c2a3b655"
 };
 
+export const FIREBASE_CONFIG = firebaseConfig;
+
 export const IS_CLOUD_ENABLED = Boolean(
-  FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId
+  firebaseConfig.apiKey && firebaseConfig.projectId
 );
+
+let app = null;
+let auth = null;
+let db = null;
+
+if (IS_CLOUD_ENABLED) {
+  try {
+    app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+  } catch (err) {
+    console.warn("Firebase initialization fallback to localStorage:", err);
+  }
+}
+
+export { app, auth, db };
 
 /**
  * Demo Bots shown on Bảng Vàng Học Vị when running offline / localStorage mode.
