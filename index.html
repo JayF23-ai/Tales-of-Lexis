@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tales of Lexis — Học Viện Ma Pháp Lexis</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23261a14'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='20' fill='%23f5d76e'>✦</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/rpg-ui.css" />
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+</head>
+<body>
+  <div id="game-wrapper">
+    <div id="phaser-container"></div>
+
+    <!-- Top-Left Player HUD -->
+    <div id="hud-root" class="hidden">
+      <div class="hud-top-left rpg-panel">
+        <div class="portrait-frame" id="hud-portrait" title="Hồ sơ học viên">
+          <canvas id="hud-portrait-canvas" width="48" height="48"></canvas>
+          <span class="house-gem" id="hud-house-gem"></span>
+        </div>
+        <div class="hud-stats">
+          <div class="hud-name-row">
+            <span id="hud-player-name" class="player-name">Tân Sinh</span>
+            <span id="hud-rank-badge" class="rank-badge">Tập sự</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">HP</span>
+            <div class="bar-track">
+              <div id="hud-hp-fill" class="bar-fill hp-fill" style="width: 100%"></div>
+              <span id="hud-hp-text" class="bar-text">100 / 100</span>
+            </div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">EXP</span>
+            <div class="bar-track">
+              <div id="hud-exp-fill" class="bar-fill exp-fill" style="width: 0%"></div>
+              <span id="hud-exp-text" class="bar-text">Lv.1 · 0/100</span>
+            </div>
+          </div>
+          <div class="hud-currency-row">
+            <span class="currency-pill" title="Vàng"><span class="coin-icon">●</span> <strong id="hud-gold">50</strong></span>
+            <span class="currency-pill" title="Mảnh Cổ Ngữ"><span class="rune-icon">◆</span> <strong id="hud-runes">3</strong></span>
+            <span class="currency-pill" title="Từ vựng đã mở"><span class="book-icon">✦</span> <strong id="hud-words-count">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Location Banner -->
+      <div id="hud-location-banner" class="location-banner">
+        <span class="location-ornament">❖</span>
+        <span id="hud-location-name">Quảng Trường Cổ Ngữ</span>
+        <span class="location-ornament">❖</span>
+      </div>
+
+      <!-- Top-Right Controls -->
+      <div class="hud-top-right">
+        <button id="btn-daynight" class="rpg-btn hud-icon-btn" title="Chuyển nhanh Ngày / Đêm">
+          <span id="daynight-icon">☀</span>
+          <span id="daynight-label" class="btn-sub">10:00</span>
+        </button>
+        <button id="btn-audio" class="rpg-btn hud-icon-btn" title="Bật / Tắt Âm thanh [M]">
+          <span id="audio-icon">🔊</span>
+          <span class="key-hint">M</span>
+        </button>
+        <button id="btn-admin" class="rpg-btn hud-icon-btn admin-btn" title="Bảng Quản Trị (Test)">
+          <span>⚙</span>
+          <span class="btn-sub">Admin</span>
+        </button>
+      </div>
+
+      <!-- Context Interact Hint (Desktop) -->
+      <div id="interact-prompt" class="interact-prompt hidden">
+        <span class="key-cap">E</span>
+        <span id="interact-prompt-text">Tương tác</span>
+      </div>
+
+      <!-- Bottom-Right Action Bar -->
+      <div class="hud-bottom-right">
+        <button id="btn-inventory" class="rpg-btn action-slot" title="Túi đồ [I]">
+          <span class="slot-icon">🎒</span>
+          <span class="slot-label">Túi đồ</span>
+          <span class="key-hint">I</span>
+        </button>
+        <button id="btn-library" class="rpg-btn action-slot" title="Thư viện Từ vựng [L]">
+          <span class="slot-icon">📖</span>
+          <span class="slot-label">Thư viện</span>
+          <span class="key-hint">L</span>
+        </button>
+        <button id="btn-quests" class="rpg-btn action-slot" title="Nhiệm vụ ngày [Q]">
+          <span class="slot-icon">📜</span>
+          <span class="slot-label">Nhiệm vụ</span>
+          <span class="key-hint">Q</span>
+          <span id="quest-badge" class="notif-dot hidden"></span>
+        </button>
+      </div>
+
+      <!-- Mobile Virtual Controls -->
+      <div id="mobile-controls" class="mobile-controls hidden">
+        <div id="joystick-zone" class="joystick-zone">
+          <div class="joystick-base">
+            <div id="joystick-knob" class="joystick-knob"></div>
+          </div>
+        </div>
+        <button id="mobile-btn-e" class="rpg-btn mobile-e-btn" aria-label="Tương tác">
+          <span>E</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- JRPG Dialogue Box -->
+    <div id="dialogue-overlay" class="dialogue-overlay hidden">
+      <div class="dialogue-box rpg-panel">
+        <div class="dialogue-portrait-wrap">
+          <canvas id="dialogue-portrait-canvas" width="76" height="76"></canvas>
+        </div>
+        <div class="dialogue-body">
+          <div class="dialogue-header">
+            <span id="dialogue-speaker" class="dialogue-speaker">Hiệu Trưởng Eldrin</span>
+            <span id="dialogue-title" class="dialogue-role">Hiệu trưởng Học Viện Lexis</span>
+          </div>
+          <p id="dialogue-text" class="dialogue-text"></p>
+          <div id="dialogue-choices" class="dialogue-choices hidden"></div>
+          <div id="dialogue-continue" class="dialogue-continue">Nhấn E / Space / Click để tiếp tục ▾</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prologue Character Creation Modal -->
+    <div id="prologue-setup-overlay" class="modal-overlay hidden">
+      <div class="rpg-modal setup-modal">
+        <div class="modal-header">
+          <h2>✦ Ghi Danh Tân Sinh Học Viện Lexis ✦</h2>
+        </div>
+        <div class="modal-body">
+          <div class="form-row">
+            <label for="setup-name">Tên Học Viên</label>
+            <input id="setup-name" type="text" maxlength="18" placeholder="Nhập tên của bạn (VD: Aria)" value="Aria" />
+          </div>
+          <div class="form-row">
+            <label>Mục Tiêu Học Tập</label>
+            <div class="goal-pills" id="setup-goals">
+              <button type="button" class="rpg-btn pill-btn active" data-goal="ALL">Tổng hợp</button>
+              <button type="button" class="rpg-btn pill-btn" data-goal="TOEIC">TOEIC</button>
+              <button type="button" class="rpg-btn pill-btn" data-goal="IELTS">IELTS</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Chọn Phân Viện (House)</label>
+            <div class="house-cards" id="setup-houses">
+              <button type="button" class="house-card active" data-house="striker">
+                <div class="house-card-badge striker-bg">⚔</div>
+                <h3>Striker</h3>
+                <p class="house-sub">High Risk – High Reward</p>
+                <p class="house-desc">HP 80 · Đánh đúng <strong>Crit +60%</strong>, sai chịu phạt nặng hơn.</p>
+              </button>
+              <button type="button" class="house-card" data-house="guardian">
+                <div class="house-card-badge guardian-bg">🛡</div>
+                <h3>Guardian</h3>
+                <p class="house-sub">Thánh Thuẫn Kiên Cố</p>
+                <p class="house-desc">HP 130 · Có <strong>2 Khiên Ward</strong> đỡ hoàn toàn đòn khi sai.</p>
+              </button>
+              <button type="button" class="house-card" data-house="scholar">
+                <div class="house-card-badge scholar-bg">✧</div>
+                <h3>Scholar</h3>
+                <p class="house-sub">Tinh Tú Học Thuật</p>
+                <p class="house-desc">HP 100 · Kỹ năng <strong>Insight</strong> loại 2 đáp án sai + <strong>+35% Học Vị</strong>.</p>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-confirm-setup" class="rpg-btn primary-btn">Bước Tới Cổng Học Viện ➔</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prologue Battle Overlay -->
+    <div id="battle-overlay" class="battle-overlay hidden">
+      <div class="battle-top-bar rpg-panel">
+        <div class="battle-side">
+          <div class="battle-label">
+            <strong id="battle-player-name">Aria</strong>
+            <span id="battle-house-tag" class="rank-badge">Striker</span>
+            <span id="battle-ward-badge" class="ward-badge hidden">🛡 Ward: 2</span>
+          </div>
+          <div class="bar-track battle-track">
+            <div id="battle-player-hp" class="bar-fill hp-fill" style="width: 100%"></div>
+            <span id="battle-player-hp-text" class="bar-text">100 / 100</span>
+          </div>
+        </div>
+
+        <div class="battle-vs">VS</div>
+
+        <div class="battle-side enemy-side">
+          <div class="battle-label">
+            <strong id="battle-enemy-name">Quái Sương Mù Gác Cổng</strong>
+            <span id="battle-turn-badge" class="rank-badge">Câu 1 / 3</span>
+          </div>
+          <div class="bar-track battle-track">
+            <div id="battle-enemy-hp" class="bar-fill enemy-hp-fill" style="width: 100%"></div>
+            <span id="battle-enemy-hp-text" class="bar-text">120 / 120</span>
+          </div>
+          <div class="bar-track break-track">
+            <div id="battle-break-fill" class="bar-fill break-fill" style="width: 0%"></div>
+            <span id="battle-break-text" class="bar-text">BREAK 0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="battle-question-panel rpg-panel">
+        <div class="battle-q-meta">
+          <span id="battle-q-category" class="category-chip">TOEIC</span>
+          <button id="btn-battle-speak" class="rpg-btn small-btn" title="Nghe phát âm">🔊 Phát âm</button>
+          <button id="btn-battle-insight" class="rpg-btn small-btn insight-btn hidden" title="Loại bỏ 2 đáp án sai">✧ Insight (<span id="insight-charges">2</span>)</button>
+        </div>
+        <div id="battle-word" class="battle-word">Negotiate</div>
+        <div id="battle-example" class="battle-example">"We need to negotiate a better contract."</div>
+        <div id="battle-options" class="battle-options"></div>
+        <div id="battle-feedback" class="battle-feedback"></div>
+      </div>
+    </div>
+
+    <!-- General RPG Modal (Inventory / Library / Quests / Admin / Leaderboard / House Switch) -->
+    <div id="rpg-modal-overlay" class="modal-overlay hidden">
+      <div class="rpg-modal">
+        <div class="modal-header">
+          <h2 id="rpg-modal-title">Tiêu Đề</h2>
+          <button id="rpg-modal-close" class="rpg-btn close-btn" aria-label="Đóng">✕</button>
+        </div>
+        <div id="rpg-modal-body" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
